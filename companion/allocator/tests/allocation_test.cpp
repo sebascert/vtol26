@@ -215,7 +215,8 @@ int main(int argc, char **argv) {
     close(output_pipe[1]);
     execl(argv[2], argv[2], "--port", port, "--pso-config", argv[1],
           "--pso-period-ms", "100", "--heartbeat-timeout-ms", "200",
-          "--loop-ms", "5", nullptr);
+          "--loop-ms", "5", "--pso-max-particles", "96", "--pso-max-iterations",
+          "15", "--pso-external-cycles", "2", nullptr);
     _exit(127);
   }
   close(output_pipe[1]);
@@ -281,6 +282,41 @@ int main(int argc, char **argv) {
   line[resumed] = 0;
   CHECK(std::string(line).find("\"target_position_ned\":[4,2,-8]") !=
         std::string::npos);
+  // Keep a new position target and changing attitude references live while the
+  // allocator solves. Count only allocations from this part of the stream.
+  unsigned moving_allocations = 0;
+  const auto deadline = DroneState::Clock::now() + std::chrono::seconds(2);
+  for (uint32_t stamp = 501;
+       moving_allocations < 3 && DroneState::Clock::now() < deadline; ++stamp) {
+    mavlink_msg_heartbeat_pack(1, 1, &msg, MAV_TYPE_VTOL_TILTROTOR,
+                               MAV_AUTOPILOT_PX4, 0, 0, MAV_STATE_ACTIVE);
+    transmit(msg);
+    mavlink_msg_local_position_ned_pack(1, 1, &msg, stamp, 0, 0, 0, 0, 0, 0);
+    transmit(msg);
+    mavlink_msg_attitude_pack(1, 1, &msg, stamp, 0, 0, 0, 0, 0, 0);
+    transmit(msg);
+    mavlink_msg_position_target_local_ned_pack(1, 1, &msg, stamp,
+                                               MAV_FRAME_LOCAL_NED, 0, 5, 2, -8,
+                                               0, 0, 0, 0, 0, 0, 0, 0);
+    transmit(msg);
+    const float half_yaw = 0.0001f * stamp;
+    const float moving[4] = {std::cos(half_yaw), 0, 0, std::sin(half_yaw)};
+    mavlink_msg_attitude_target_pack(1, 1, &msg, stamp, 0, moving, 0, 0, 0, 0);
+    transmit(msg);
+    if (poll(&serial_ready, 1, 1) > 0) {
+      const auto count = read(master, bytes, sizeof(bytes));
+      CHECK(count > 0);
+      for (ssize_t i = 0; i < count; ++i) {
+        if (mavlink_parse_char(MAVLINK_COMM_1, bytes[i], &msg, &status) &&
+            msg.msgid == MAVLINK_MSG_ID_DEBUG_FLOAT_ARRAY) {
+          mavlink_debug_float_array_t packet{};
+          mavlink_msg_debug_float_array_decode(&msg, &packet);
+          if (packet.data[14] == 5 && packet.data[19] > 0)
+            ++moving_allocations;
+        }
+      }
+    }
+  }
   kill(child, SIGTERM);
   int status_code;
   CHECK(waitpid(child, &status_code, 0) == child);
@@ -288,4 +324,5 @@ int main(int argc, char **argv) {
   close(master);
   close(slave);
   close(output_pipe[0]);
+  CHECK(moving_allocations >= 3);
 }

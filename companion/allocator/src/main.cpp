@@ -43,6 +43,7 @@ int main(int argc, char *argv[]) {
     DroneState state;
     auto next_heartbeat = DroneState::Clock::now();
     auto next_pso = next_heartbeat;
+    const auto timeout = std::chrono::milliseconds(config.heartbeat_timeout_ms);
     bool was_ready = false;
     std::cerr << "Waiting for fresh PX4 state and pose targets.\n";
     while (running) {
@@ -58,8 +59,7 @@ int main(int argc, char *argv[]) {
         }
         next_heartbeat = now + std::chrono::seconds(1);
       }
-      const bool ready = state.ready(
-          now, std::chrono::milliseconds(config.heartbeat_timeout_ms));
+      const bool ready = state.ready(now, timeout);
       if (!ready && was_ready) {
         pso.reset();
         std::cerr << "State or target stale/invalid; allocations suspended\n";
@@ -69,18 +69,13 @@ int main(int argc, char *argv[]) {
         const auto inputs = state;
         const auto solve_started = DroneState::Clock::now();
         const auto solution = pso.runPSO(inputs);
-        // Refresh the link after optimization; never publish a result
-        // after its inputs expire.
+        // Send the targets used by the solve. PX4 checks the echoed targets
+        // against its current setpoints before applying the allocation.
         if (!receiver.receive(state))
           return 1;
-        if (inputs.ready(
-                DroneState::Clock::now(),
-                std::chrono::milliseconds(config.heartbeat_timeout_ms)) &&
-            state.ready(
-                DroneState::Clock::now(),
-                std::chrono::milliseconds(config.heartbeat_timeout_ms)) &&
-            inputs.target.position == state.target.position &&
-            inputs.target.orientation == state.target.orientation) {
+        const auto send_time = DroneState::Clock::now();
+        if (inputs.ready(send_time, timeout) &&
+            state.ready(send_time, timeout)) {
           if (!sender.sendPSOCommand(solution, &inputs)) {
             std::cerr << "Allocation write failed\n";
             return 1;

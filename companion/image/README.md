@@ -144,8 +144,11 @@ physical actuation.
 Rebuilding regenerates the hover starting point from the shared vehicle file.
 The current generator requires symmetric front motors, a centered rear motor and
 zero reaction torque. Changing vehicle parameters on a running Pi also requires
-updating its matching optimizer configuration. Actual Pi solve timing and armed
-hardware HIL remain unverified.
+updating its matching optimizer configuration. The November 27 bench runs used
+an individually updated allocator and the original 0.25 s HIL tuning. Hover
+passed twice and the north hold failed both times. Rebuild the image from the
+fixed allocator source before flashing a new card.
+[Bench session report](../../docs/hil_session_summary_2026-11-27.md)
 
 ## Testing
 
