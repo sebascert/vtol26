@@ -170,3 +170,47 @@ simulation/flight_integration/build/venv/bin/python3 simulation/flight_integrati
 Replay the recorded targets through the standalone controller and compare its
 predicted positions with the measured Gazebo trace.
 [Dynamics model comparison](../dynamics_model/README.md#compare-a-sil-or-hil-flight)
+
+## Repeat a SIL flight study
+
+Use the installed vehicle, the desktop PX4/HIL build, the companion allocator
+and Gazebo Harmonic. Build the native dynamics model in
+`simulation/dynamics_model/build`. The campaign runs on Linux with the
+controller's existing Python environment and uses its normal desktop closed-loop
+entry point. The offline analysis requires Python 3.10+ and the native model. No
+board or additional Python packages are required for the campaign.
+[PX4 builds](../../controller/README_VTOL.md) ·
+[Allocator](../../companion/allocator/README.md) ·
+[Standalone model](../dynamics_model/README.md)
+
+From the project root, use a new output directory for each campaign and
+analysis.
+
+```sh
+study=simulation/flight_integration/build/my-study
+controller/build/venv/bin/python3 simulation/flight_integration/experiments.py \
+  --paths vertical forward-brake reference mirror climb-turn --seeds 42 87 \
+  --steps 0.5 0.1 --model-seed 26 --probe-plane --out "$study/matrix"
+python3 simulation/flight_integration/analyze_experiments.py "$study/matrix" \
+  --out "$study/pad"
+```
+
+Each combination starts fresh PX4, allocator and Gazebo processes. Flights run
+serially under the desktop runner's lock. The second seed reverses the interval
+order. `--steps` controls how often the commanded path position changes along a
+ramp. The bridge keeps its existing target broadcast rate. `--probe-plane` sends
+one desktop-only fixed-wing transition request during a vertical hover hold and
+captures the PX4 response. Its result is recorded separately from route
+completion. A route passes after all measured arrivals, PX4 landing confirmation
+and disarm. Use `forward-gentle` for the 0.20 m/s version of `forward-brake`.
+
+`manifest.json` records cases and input hashes. `results.json` is updated after
+each attempt. Each case retains Gazebo truth, requested positions, PX4 state,
+allocator output, arrival evidence and a theoretical replay. The analysis
+replays the same trace with flat-pad contact, checks matching inputs and writes
+`flights.csv` and `phases.csv`. Tracking and model separation are in metres. The
+run directories contain the full-resolution traces and plots. The consolidated
+findings compare the baseline, the 52-family extended study and the hardware
+bench.
+[Flight experiment findings](../../docs/experiments/flight_experiment_findings.md) ·
+[Study dependencies and reproduction](studies/2026-11-29/README.md)

@@ -1,0 +1,21 @@
+case,route_started,passed,pad_observation_s,peak_abs_roll_deg,peak_abs_pitch_deg,peak_horizontal_displacement_m,onset_sim_s,final_preflight_diagnostic
+plant-cross-north-after-hover-s823,True,False,21.471201432985254,0.0,0.0,0.0,23.77,
+plant-cross-north-four-contacts-s823,True,False,21.47115327103529,6.0664266232824e-20,0.00010448204955999416,0.0,,
+plant-cross-north-s823,False,False,200.6339960769983,179.99999999999932,89.906596330957,321.5737327754559,,Attitude failure (roll)
+plant-cross-south-after-hover-s823,True,False,21.470970354042947,0.0,0.0,0.0,23.788,
+plant-cross-south-s823,False,False,200.68595066200942,179.99999999999932,89.906596330957,321.6889343928247,,Attitude failure (roll)
+plant-gust-north-after-hover-s823,True,True,21.471003596961964,0.0,0.0,0.0,24.416,
+plant-gust-north-s823,False,False,200.68539881100878,179.9999999999978,89.69440489207142,8.641392783435942,,Attitude failure (roll)
+plant-gust-south-after-hover-s823,True,True,21.47126219398342,0.0,0.0,0.0,23.753,
+plant-gust-south-s823,False,False,200.63553233502898,179.9999999999978,89.69440489207142,8.641393467607928,,Attitude failure (roll)
+plant-head-north-after-hover-s823,True,True,21.47097677696729,0.0,0.0,0.0,23.77,
+plant-head-north-four-contacts-s823,True,True,21.47099179495126,9.609934705810794e-22,1.7311719344056995e-05,0.0,,
+plant-head-north-s823,False,False,200.6866548009857,179.99999999999986,89.83333792456804,377.1068460218996,,Attitude failure (roll)
+plant-head-south-after-hover-s823,True,True,21.471036893955898,0.0,0.0,0.0,23.786999999999999,
+plant-head-south-s823,False,False,200.69534517801367,179.99999999999986,89.83333792456804,377.0057899966337,,Attitude failure (roll)
+plant-still-north-s823,True,True,21.522265881998464,0.0,0.0,0.0,,
+plant-still-south-s823,True,True,21.47100086399587,0.0,0.0,0.0,,
+plant-tail-north-after-hover-s823,True,False,21.471022666955832,0.0,0.0,0.0,23.77,
+plant-tail-north-s823,False,False,200.68533466302324,179.9999999999963,89.82633838794669,320.5347828038797,,Attitude failure (roll)
+plant-tail-south-after-hover-s823,True,False,21.471206779999193,0.0,0.0,0.0,23.788,
+plant-tail-south-s823,False,False,200.68966037401697,179.9999999999963,89.82633838794669,320.5405683167742,,Attitude failure (roll)

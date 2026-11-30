@@ -35,6 +35,11 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/hil_test.py")
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   add_test(
+    NAME flight_analysis
+    COMMAND
+      ${Python3_EXECUTABLE}
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/experiments_test.py")
+  add_test(
     NAME visual_assembly
     COMMAND
       ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/visual_test.py"

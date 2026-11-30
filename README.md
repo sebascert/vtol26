@@ -116,6 +116,8 @@ prediction with Gazebo's recorded position at the same timestamps. Both
 positions are measured in metres north, east and down from the launch point.
 [Replay instructions][dynamics-model]
 
+[Flight experiment findings](docs/experiments/flight_experiment_findings.md)
+
 The [HIL simulation guide](docs/guides/hil_simulation.md) configures the
 external HIL profile, USB bridge and separate companion link.
 

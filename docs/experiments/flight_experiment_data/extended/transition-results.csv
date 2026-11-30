@@ -1,0 +1,10 @@
+case,wind_east_m_s,scope,last_phase,last_time_s,peak_track_error_m,peak_height_error_m,peak_aero_support,qualifying_cruise_s,wing_supported_cruise,ended_on_pad,exit_code,stop_reason
+straight-1-0,0,standalone synthetic plant,landing,90,1.0116449379,0.414545416068,0.556765302869,0,False,False,0,
+straight--1-0,0,standalone synthetic plant,landing,90,0.94106609571,0.414545416068,0.558409897645,0,False,False,0,
+straight-1-1,1,standalone synthetic plant,landing,90,9.35163960257,9.274277814500001,0.551790366494,0,False,False,0,
+turn-1-0,0,standalone synthetic plant,landing,90,0.788331942705,0.414545416068,0.559012170954,0,False,False,0,
+turn--1-0,0,standalone synthetic plant,landing,90,0.747245516326,0.414545416068,0.565544313241,0,False,False,0,
+turn-1-1,1,standalone synthetic plant,landing,90,21.8493275352,9.7172150566,0.619486450704,0,False,False,0,
+interrupt-1-0,0,standalone synthetic plant,landing,90,0.421475934989,0.414545416068,0.152145283182,0,False,False,0,
+interrupt--1-0,0,standalone synthetic plant,landing,90,0.414725400191,0.414545416068,0.15731674376,0,False,False,0,
+interrupt-1-1,1,standalone synthetic plant,landing,90,0.857348893597,0.4727422557519999,0.205326039135,0,False,False,0,

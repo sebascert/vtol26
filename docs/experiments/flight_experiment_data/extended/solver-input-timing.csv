@@ -1,0 +1,6 @@
+case,transmitted_solves,target_minus_state_p10_ms,target_minus_state_p50_ms,target_minus_state_p90_ms
+north-h0-s103,1169,0.0,0.0,0.0
+allocator-age-state-jitter-s103,1425,0.0,1.0,77.0
+allocator-age-state-s103,1860,32.0,40.0,75.0
+allocator-age-target-jitter-s103,1155,-77.0,-8.0,0.0
+allocator-age-target-s103,1182,-76.0,-40.0,-32.0

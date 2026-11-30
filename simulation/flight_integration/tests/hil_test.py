@@ -55,7 +55,10 @@ class HilLauncherTest(unittest.TestCase):
         with patch("run_hil.list_ports.comports", return_value=ports):
             args = parse_args([])
             self.assertEqual(args.port, "/dev/ttyACM1")
-            self.assertTrue(args.waypoints)
+            self.assertEqual(args.waypoints, "reference")
+            self.assertEqual(args.reference_step, 0.5)
+            named = parse_args(["--waypoints", "mirror", "--reference-step", "0.1"])
+            self.assertEqual((named.waypoints, named.reference_step), ("mirror", 0.1))
             self.assertFalse(parse_args(["--bridge-only"]).waypoints)
             fixed = parse_args(["--target", "0", "0", "-0.3"])
             self.assertEqual(fixed.target, [0, 0, -0.3])
@@ -379,6 +382,36 @@ class HilTest(unittest.TestCase):
         self.assertEqual(route.phase, "north")
         self.assertIsNone(route.update(108, False, None))
         self.assertEqual(route.phase, "aborted")
+
+    def test_vertical_requires_four_seconds_of_measured_stationary_hover(self):
+        self.sensors()
+        pose = self.inputs.pose[0]
+        route = WaypointRoute("vertical")
+        route.phase = "hold"
+        route.begin = route.started = 100
+        route.truth_origin = route.ned((pose, 100))
+        route.arrivals = [{"phase": "hover"}]
+        pose.position.z += 0.30
+        for i in range(40):
+            stamp = 100 + i / 10
+            route.update_leg(stamp, (pose, stamp))
+        self.assertEqual(route.phase, "hold")
+        route.update_leg(104, (pose, 104))
+        self.assertEqual(route.phase, "climb")
+        self.assertAlmostEqual(route.arrivals[-1]["hold_s"], 4)
+
+    def test_reference_interval_changes_ramp_and_preserves_destination(self):
+        for interval, expected_n in ((0.1, 0.048), (0.5, 0.0)):
+            with self.subTest(interval=interval):
+                route = WaypointRoute("reference", interval)
+                route.phase = "north"
+                route.begin = 0
+                route.arrivals = [{"phase": "hover"}]
+                route.update_leg(0.35, None)
+                self.assertAlmostEqual(route.offset[0], expected_n)
+                route.update_leg(13, None)
+                self.assertEqual(route.offset, (2.0, 0.0, -0.3))
+                self.assertEqual(route.phase, "north")
 
     def test_waypoint_landing_waits_for_current_px4_confirmation_and_disarm(self):
         self.connect()

@@ -112,16 +112,8 @@ disconnected throughout the bench run.
    disarm. Save it with `status.json`, `waypoint-trace.csv` and `pose.csv`, or
    select `--output-dir PATH` before the next run.
 
-## Bench results
-
-On November 27 the fixed allocator produced over 1,000 allocations with a
-maximum observed gap of 86 ms. Two runs held hover for a full second within 5.5
-cm. Both timed out at the north hold. The first run recorded 20–30 cm height
-oscillations there. Landing and final disarm as part of a completed route are
-still unverified. The last independent disarm check on the bench preceded the
-second attempt. A separate 0.50 s prediction-horizon trial triggered a roll
-failsafe. The bench reverted to 0.25 s.
-[Bench session report](../hil_session_summary_2026-11-27.md)
+For the outcomes of the two armed bench attempts, see the
+[physical HIL findings](../experiments/flight_experiment_findings.md#physical-hil).
 
 ## Sanity checks
 
@@ -264,3 +256,25 @@ vehicle values. For a board-free rehearsal of this route, see the
 To compare a recorded `waypoint-trace.csv` with the six-degree-of-freedom model,
 replay the same timestamped targets offline.
 [Dynamics model comparison](../../simulation/dynamics_model/README.md#compare-a-sil-or-hil-flight)
+
+### Compare a named route on the bench
+
+The HIL host and desktop SIL use the same route generator, arrival radius,
+landing confirmation and disarm checks. Select a route with `--waypoints PATH`.
+With the bench configured as above, the following records the vertical hover,
+climb, descent and landing sequence to a fresh directory. Arming and disarming
+on the hardware follow the operator procedure above.
+
+```sh
+./simulation/flight_integration/run-hil.sh --headless --waypoints vertical \
+  --seed 42 --reference-step 0.5 --output-dir simulation/flight_integration/build/hil-vertical-42
+python3 simulation/dynamics_model/run.py run \
+  simulation/flight_integration/build/hil-vertical-42/waypoint-trace.csv \
+  --seed 26 --flat-pad --out simulation/dynamics_model/build/hil-vertical-42-pad
+```
+
+Use the same route, reference interval, vehicle and sensor seed as the desktop
+case. Compare errors within the same named phases using each run's elapsed time
+and measured Gazebo truth. Record PX4 and companion versions along with the HIL
+trace. The published desktop results give a bench comparison baseline.
+[Baseline flight paths](../experiments/flight_experiment_findings.md#baseline-flight-paths)

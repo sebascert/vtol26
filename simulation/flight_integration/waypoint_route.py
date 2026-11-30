@@ -6,17 +6,73 @@ from pymavlink import mavutil
 from pymavlink.dialects.v20 import common as mav
 
 PAD = (0.0, 0.0, 0.0)
-ROUTE = (
-    ("hover", (0.0, 0.0, -0.30)),
-    ("north", (2.0, 0.0, -0.30)),
-    ("east", (2.0, 2.0, -0.30)),
-    ("return", (0.0, 0.0, -0.30)),
-    ("touchdown", PAD),
-)
+HOVER = (0.0, 0.0, -0.30)
+# Each tuple gives the horizontal/climb ramp speed (m/s) and the arrival sequence.
+# Repeated positions are measured hover holds. Touchdown always approaches at 0.10 m/s.
+PATHS = {
+    "reference": (
+        0.16,
+        (
+            ("hover", HOVER),
+            ("north", (2.0, 0.0, -0.30)),
+            ("east", (2.0, 2.0, -0.30)),
+            ("return", HOVER),
+            ("touchdown", PAD),
+        ),
+    ),
+    "vertical": (
+        0.16,
+        (
+            ("hover", HOVER),
+            ("hold", HOVER),
+            ("climb", (0.0, 0.0, -0.65)),
+            ("descend", HOVER),
+            ("touchdown", PAD),
+        ),
+    ),
+    "mirror": (
+        0.16,
+        (
+            ("hover", HOVER),
+            ("south", (-2.0, 0.0, -0.30)),
+            ("west", (-2.0, -2.0, -0.30)),
+            ("return", HOVER),
+            ("touchdown", PAD),
+        ),
+    ),
+    "climb-turn": (
+        0.24,
+        (
+            ("hover", HOVER),
+            ("climb-west", (0.0, -1.2, -0.65)),
+            ("level-north", (1.2, -1.2, -0.65)),
+            ("descend-return", HOVER),
+            ("touchdown", PAD),
+        ),
+    ),
+    "forward-brake": (
+        0.40,
+        (
+            ("hover", HOVER),
+            ("forward", (2.4, 0.0, -0.30)),
+            ("hold", (2.4, 0.0, -0.30)),
+            ("reverse", HOVER),
+            ("touchdown", PAD),
+        ),
+    ),
+}
+
+# Same outbound, brake, reverse and pad as the fast flight; halve the ramp speed.
+PATHS["forward-gentle"] = (0.20, PATHS["forward-brake"][1])
 
 
 class WaypointRoute:
-    def __init__(self):
+    def __init__(self, path="reference", reference_step=0.5):
+        self.path = path
+        self.speed, self.legs = PATHS[path]
+        if reference_step not in (0.1, 0.5):
+            raise ValueError("reference_step must be 0.1 or 0.5 seconds")
+        self.reference_step = reference_step
         self.phase = "waiting"
         self.local = self.mode = self.landed = None
         self.origin = self.truth_origin = None
@@ -77,7 +133,7 @@ class WaypointRoute:
                     "Arm from the pad in Offboard with fresh PX4 and Gazebo positions"
                 )
             self.started = self.begin = now
-            self.phase = ROUTE[0][0]
+            self.phase = self.legs[0][0]
 
         if (
             self.phase == "landing"
@@ -116,16 +172,17 @@ class WaypointRoute:
 
     def update_leg(self, now, observation):
         index = len(self.arrivals)
-        destination = ROUTE[index][1]
-        previous = ROUTE[index - 1][1] if index else PAD
-        speed = 0.10 if self.phase == "touchdown" else 0.16
+        destination = self.legs[index][1]
+        previous = self.legs[index - 1][1] if index else PAD
+        speed = 0.10 if self.phase == "touchdown" else self.speed
         duration = math.dist(previous, destination) / speed
         elapsed = now - self.begin
         if elapsed > duration + 20:
             self.abort(f"Gazebo did not hold waypoint {self.phase} within 0.055 m")
             return
         # Keep each reference stable while the companion computes its allocation.
-        fraction = min(1.0, math.floor(elapsed / 0.5) * 0.5 / duration)
+        ramp_time = math.floor(elapsed / self.reference_step) * self.reference_step
+        fraction = min(1.0, ramp_time / duration) if duration else 1.0
         self.offset = tuple(
             a + fraction * (b - a) for a, b in zip(previous, destination)
         )
@@ -147,7 +204,7 @@ class WaypointRoute:
             self.held_since = stamp
             self.worst = 0.0
         self.worst = max(self.worst, error)
-        if stamp - self.held_since >= 1.0:
+        if stamp - self.held_since >= (4.0 if self.phase == "hold" else 1.0):
             self.arrivals.append(
                 dict(
                     phase=self.phase,
@@ -158,12 +215,17 @@ class WaypointRoute:
                     arrival_s=stamp - self.started,
                 )
             )
-            self.phase = ROUTE[index + 1][0] if index + 1 < len(ROUTE) else "landing"
+            self.phase = (
+                self.legs[index + 1][0] if index + 1 < len(self.legs) else "landing"
+            )
             self.begin = now
             self.held_since = None
 
     def status(self):
         return dict(
+            path=self.path,
+            planned_waypoints=len(self.legs),
+            reference_step_s=self.reference_step,
             phase=self.phase,
             passed=self.phase == "disarmed",
             landed=self.phase in ("landed", "disarmed"),

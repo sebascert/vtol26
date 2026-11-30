@@ -20,7 +20,7 @@ from pymavlink import mavutil
 from pymavlink.dialects.v20 import common as mav
 from serial.tools import list_ports
 
-from waypoint_route import WaypointRoute
+from waypoint_route import PATHS, WaypointRoute
 
 SIMULATION = Path(__file__).resolve().parent
 
@@ -83,8 +83,10 @@ def parse_args(argv=None):
     targets = parser.add_mutually_exclusive_group()
     targets.add_argument(
         "--waypoints",
-        action="store_true",
-        help="fly the SIL route after Offboard arming (default with USB auto-detection)",
+        nargs="?",
+        const="reference",
+        choices=tuple(PATHS),
+        help="fly a named route after Offboard arming (default route: reference)",
     )
     targets.add_argument(
         "--bridge-only",
@@ -97,6 +99,13 @@ def parse_args(argv=None):
         type=float,
         metavar=("N", "E", "D"),
         help="optional constant NED position target; never arms the board",
+    )
+    parser.add_argument(
+        "--reference-step",
+        type=float,
+        choices=(0.1, 0.5),
+        default=0.5,
+        help="seconds between steps of a waypoint ramp",
     )
     parser.add_argument("--output-dir", type=Path, default=SIMULATION / "build/hil")
     parser.add_argument(
@@ -125,7 +134,8 @@ def parse_args(argv=None):
                 "Select one with --port DEVICE --waypoints to run the route."
             )
         args.port = devices[0]
-        args.waypoints = args.target is None and not args.bridge_only
+        if args.target is None and not args.bridge_only and not args.waypoints:
+            args.waypoints = "reference"
     return args
 
 
@@ -174,7 +184,9 @@ def main():
     publisher = node.advertise(f"/model/{model_name}/actuators_normalized", Actuators)
     bridge = Bridge(link, config, publisher)
     scenario = Scenario(args.target)
-    route = WaypointRoute() if args.waypoints else None
+    route = (
+        WaypointRoute(args.waypoints, args.reference_step) if args.waypoints else None
+    )
     reported_phase = None
     running = True
 
