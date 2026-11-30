@@ -111,8 +111,8 @@ public:
     if (!gravity ||
         (gravity->Data() - gz::math::Vector3d(0, 0, -config_.g)).Length() >
             1e-9)
-      throw std::runtime_error(
-          "VTOL plant: SDF/config gravity mismatch; launch simulation/run.sh");
+      throw std::runtime_error("VTOL plant: SDF/config gravity mismatch; "
+                               "launch simulation/flight_integration/run.sh");
     const auto *component = ecm.Component<gz::sim::components::Inertial>(link_);
     if (!component)
       throw std::runtime_error("VTOL plant: missing inertia");
@@ -125,8 +125,8 @@ public:
                 .Length() > 1e-9 ||
         inertia.MassMatrix().OffDiagonalMoments().Length() > 1e-9 ||
         !inertia.Pose().Rot().Equal(gz::math::Quaterniond::Identity, 1e-9))
-      throw std::runtime_error(
-          "VTOL plant: SDF/config inertia mismatch; launch simulation/run.sh");
+      throw std::runtime_error("VTOL plant: SDF/config inertia mismatch; "
+                               "launch simulation/flight_integration/run.sh");
     gz::sim::Link(link_).EnableVelocityChecks(ecm);
     const auto topic = "/model/" + model.Name(ecm) + "/actuators";
     if (!node_.Subscribe(topic, &Plant::receiveRaw, this))

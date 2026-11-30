@@ -10,13 +10,13 @@ disconnected throughout the bench run.
 ## One-time configuration
 
 1. Install the
-   [simulator dependencies](../../simulation/README.md#gazebo-vtol-plant),
+   [simulator dependencies](../../simulation/flight_integration/README.md#gazebo-vtol-plant),
    including Gazebo Harmonic and the system Python bindings. Install the shared
    vehicle configuration and build the host simulator.
 
    ```sh
    ./config/install.sh
-   ./simulation/build.sh
+   ./simulation/flight_integration/build.sh
    ```
 
    The installer preserves an existing
@@ -83,10 +83,10 @@ disconnected throughout the bench run.
    [companion SSH access](../../companion/README.md#connect-to-the-companion),
    use `ssh vtol-companion` if configured, or `ssh vtol@192.168.76.2` over the
    direct Ethernet link.
-2. **Start the bridge.** Run `./simulation/run-hil.sh` from the project root on
-   the simulator host. Reopen QGroundControl with Pixhawk USB auto-connect
-   disabled and UDP enabled. The bridge owns USB and forwards telemetry only
-   while the launcher is running. Wait for `Waypoint: on pad` and
+2. **Start the bridge.** Run `./simulation/flight_integration/run-hil.sh` from
+   the project root on the simulator host. Reopen QGroundControl with Pixhawk
+   USB auto-connect disabled and UDP enabled. The bridge owns USB and forwards
+   telemetry only while the launcher is running. Wait for `Waypoint: on pad` and
    `"ready": true` before checking PX4.
 3. **Check PX4 on the pad.** In QGroundControl's **Analyze → MAVLink Console**,
    enter `commander mode offboard`, then `commander check`. Wait for
@@ -107,10 +107,10 @@ disconnected throughout the bench run.
    stop the launcher. If the route aborts, request normal disarm and verify
    `arming_state: 1`. If PX4 refuses, use the bench recovery procedure under
    [troubleshooting](#overrides-and-troubleshooting). A passing
-   `simulation/build/hil/waypoints.json` records five arrivals and
-   `"passed": true`. An aborted route file cannot establish final disarm. Save
-   it with `status.json`, `waypoint-trace.csv` and `pose.csv`, or select
-   `--output-dir PATH` before the next run.
+   `simulation/flight_integration/build/hil/waypoints.json` records five
+   arrivals and `"passed": true`. An aborted route file cannot establish final
+   disarm. Save it with `status.json`, `waypoint-trace.csv` and `pose.csv`, or
+   select `--output-dir PATH` before the next run.
 
 ## Bench results
 
@@ -216,10 +216,11 @@ ground. [TELEM2 wiring and link checks](connect_companion_uart.md)
   also clears installed login keys. Re-run `./companion/connect-companion.sh` to
   set up key login again.
 - **USB detection.** On the simulator host, run
-  `simulation/build/venv/bin/python3 -m serial.tools.list_ports -v`. Wait for
-  the running firmware (`PX4 FMU v6C.x`) if the board shows up as a bootloader.
-  With multiple boards or missing USB metadata, choose the device with
-  `./simulation/run-hil.sh --port /dev/serial/by-id/YOUR_PIXHAWK --waypoints`.
+  `simulation/flight_integration/build/venv/bin/python3 -m serial.tools.list_ports -v`.
+  Wait for the running firmware (`PX4 FMU v6C.x`) if the board shows up as a
+  bootloader. With multiple boards or missing USB metadata, choose the device
+  with
+  `./simulation/flight_integration/run-hil.sh --port /dev/serial/by-id/YOUR_PIXHAWK --waypoints`.
   `--port` alone preserves bridge-only operation for external target senders.
   Use a path your account can read and write. For a busy port, check
   `sudo fuser -v /dev/serial/by-id/YOUR_PIXHAWK` and close its owner.
@@ -247,15 +248,19 @@ ground. [TELEM2 wiring and link checks](connect_companion_uart.md)
   for passing GPS checks, `cs_yaw_align: True` and recent magnetometer
   timestamps. `heading_good_for_control: False` can be normal on the ground.
 - **Gazebo falls behind or the route aborts.** For a real-time pacing error, try
-  `./simulation/run-hil.sh --headless` on the next run. For a route abort, read
-  the launcher's `Waypoint: aborted` message or `error` in `waypoints.json`.
-  Save these and `status.json` before reusing the output directory. If PX4
-  refuses a normal disarm while airborne in simulation, keep actuator power
-  disconnected, stop the bridge, reboot the Pixhawk and confirm disarm before
-  restarting from the pad.
+  `./simulation/flight_integration/run-hil.sh --headless` on the next run. For a
+  route abort, read the launcher's `Waypoint: aborted` message or `error` in
+  `waypoints.json`. Save these and `status.json` before reusing the output
+  directory. If PX4 refuses a normal disarm while airborne in simulation, keep
+  actuator power disconnected, stop the bridge, reboot the Pixhawk and confirm
+  disarm before restarting from the pad.
 
 Before returning the board to physical operation, restore the saved flight
 airframe and parameters, set `SYS_HITL=0` and reboot with actuator power
 disconnected. The Stallion HIL profile uses simulated outputs and synthetic
 vehicle values. For a board-free rehearsal of this route, see the
-[desktop waypoint demo](../../simulation/README.md#record-a-waypoint-flight).
+[desktop waypoint demo](../../simulation/flight_integration/README.md#record-a-waypoint-flight).
+
+To compare a recorded `waypoint-trace.csv` with the six-degree-of-freedom model,
+replay the same timestamped targets offline.
+[Dynamics model comparison](../../simulation/dynamics_model/README.md#compare-a-sil-or-hil-flight)

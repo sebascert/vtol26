@@ -1,0 +1,27 @@
+{
+  "cost_function": {
+    "omega_scale": 200.0,
+    "angle_scale": 0.2,
+    "k_w": 80.0,
+    "k_epsilon": 25.0,
+    "k_gamma": 25.0,
+    "k_beta": 25.0,
+    "k_dynamics": 0.05,
+    "k_pos": 10.0,
+    "k_att": 50.0,
+    "dt": 0.25
+  },
+  "pso": {
+    "w_max": 0.95,
+    "w_min": 0.62,
+    "c1": 2.2,
+    "c2": 1.3,
+    "num_particles": 96,
+    "max_iterations": 15,
+    "k_am": 100,
+    "external_cycles": 2,
+    "k_am_contraction": 0.72,
+    "k_am_min": 2.0,
+    "convergence_threshold": 0.1
+  }
+}

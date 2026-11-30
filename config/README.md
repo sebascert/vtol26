@@ -1,9 +1,10 @@
 # Vehicle configuration
 
-Shared vehicle physics, geometry and actuator limits for PX4, the allocator and
-Gazebo. [vehicle.json](vehicle.json) contains **synthetic placeholders**;
-replace them with measured calibration before physical actuation. Optimizer
-tuning stays in the [allocator configuration](../companion/allocator/README.md).
+Shared vehicle physics, geometry and actuator limits for PX4, the allocator,
+Gazebo and the theoretical dynamics model. [vehicle.json](vehicle.json) contains
+**synthetic placeholders**; replace them with measured calibration before
+physical actuation. Optimizer tuning stays in the
+[allocator configuration](../companion/allocator/README.md).
 
 ## Dependencies
 
@@ -52,14 +53,16 @@ Validate it with:
 ```
 
 Use `./config/install.sh -f` to deploy changes from this directory. Restart the
-allocator and simulation after vehicle changes. Rebuild and reflash PX4 when its
+allocator and Gazebo after vehicle changes. Rebuild and reflash PX4 when its
 actuator settings change, and rebuild the Pi image to include host configuration
 changes. Use matching vehicle settings across the HIL setup.
 
 PX4 builds generate actuator constants and record a vehicle snapshot and SHA-256
-under `controller/build/<target>/`. Simulation keeps a snapshot with its
-generated world. These snapshots are build artifacts; edit the installed
-vehicle.
+under `controller/build/<target>/`. Gazebo keeps a snapshot with its generated
+world. The theoretical model validates and embeds the installed vehicle at build
+time. After editing it, run `cmake --build simulation/dynamics_model/build` from
+the repository root. The model records the embedded vehicle hash in each run.
+[Standalone model configuration](../simulation/dynamics_model/README.md#change-the-vehicle-or-optimizer)
 
 ## Interface
 

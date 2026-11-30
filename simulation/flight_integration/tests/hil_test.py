@@ -91,7 +91,7 @@ class HilLauncherTest(unittest.TestCase):
 class HilTest(unittest.TestCase):
     def setUp(self):
         self.vehicle = json.loads(
-            (SIMULATION.parent / "config/vehicle.json").read_text()
+            (SIMULATION.parents[1] / "config/vehicle.json").read_text()
         )
         self.link = FakeLink()
         node = FakeNode()

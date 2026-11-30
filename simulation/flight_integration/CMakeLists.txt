@@ -10,7 +10,7 @@ find_package(gz-sim8 REQUIRED)
 find_package(tinyxml2 REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
-set(PSO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../companion/allocator/src/pso")
+set(PSO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../companion/allocator/src/pso")
 set(VEHICLE_CONFIG "$ENV{HOME}/.local/share/vtol26/config/vehicle.json")
 
 add_library(

@@ -3,7 +3,7 @@ set -euo pipefail
 PROJECT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 BUILD_DIR="$PROJECT_DIR/build"
 if [[ ! -x "$BUILD_DIR/vtol_prepare" ]]; then
-	echo 'Run simulation/build.sh first.' >&2
+	echo 'Run simulation/flight_integration/build.sh first.' >&2
 	exit 1
 fi
 "$BUILD_DIR/vtol_prepare" "$HOME/.local/share/vtol26/config/vehicle.json" "$PROJECT_DIR" "$BUILD_DIR"

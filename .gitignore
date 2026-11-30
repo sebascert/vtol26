@@ -29,7 +29,7 @@ Makefile
 # Generated output from the archived standalone PSO experiment
 /legacy/simulation/pso/pso_data.json
 /legacy/simulation/pso/particles.csv
-/simulation/compile_commands.json
+/simulation/*/compile_commands.json
 
 # MATLAB / Simulink generated files
 **/slprj/
